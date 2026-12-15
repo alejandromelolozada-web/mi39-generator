@@ -75,6 +75,7 @@ def parse_qty(value: Any, row: int, filename: str) -> Decimal:
     return qty
 
 def read_master(ws):
+    ws.reset_dimensions()
     master = {}
     numeric = {}
     for row in ws.iter_rows(min_row=2, values_only=True):
@@ -122,11 +123,15 @@ def process_uploads(uploaded_files):
             continue
 
         upload = wb["UPLOAD"]
+        upload.reset_dimensions()
         master, numeric = read_master(wb["DATA MASTER"])
         file_rows = 0
 
-        for row_num in range(2, upload.max_row + 1):
-            values = [upload.cell(row_num, col).value for col in range(1, 11)]
+        for row_num, row_values in enumerate(
+            upload.iter_rows(min_row=2, max_col=10, values_only=True),
+            start=2
+        ):
+            values = list(row_values)
             if all(v is None or txt(v) == "" for v in values):
                 continue
 
